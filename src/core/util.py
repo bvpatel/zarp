@@ -1,7 +1,6 @@
 from scapy.error import Scapy_Exception
 from signal import SIGINT
 from datetime import date, datetime
-from commands import getoutput
 from subprocess import Popen
 from cmd import Cmd
 from pwd import getpwnam
@@ -14,6 +13,15 @@ import socket
 import fcntl
 import struct
 import re
+import sys
+
+# Python 2/3 compatibility
+if sys.version_info[0] >= 3:
+    import subprocess
+    raw_input = input
+    getoutput = subprocess.getoutput
+else:
+    from commands import getoutput
 
 """Utility class housing various functions in use
     throughout the zarp framework.
@@ -362,10 +370,12 @@ def background():
 
     Msg('\'exit\' when you\'re done..')
     shell = os.environ['SHELL'] if 'SHELL' in os.environ else '/bin/bash'
+    # Fix CVE: Use subprocess with explicit arguments instead of os.system to prevent command injection
     if check_program(shell):
-        os.system('su -c %s %s' % (shell, usr))
+        from subprocess import call
+        call(['su', '-c', shell, usr])
     else:
-        os.system('su -c /bin/sh %s' % usr)
+        call(['su', '-c', '/bin/sh', usr])
 
 
 def print_menu(arr):
@@ -402,7 +412,9 @@ def print_menu(arr):
         choice = -1
     except Exception, e:
         debug(e)
-        os.system('clear')
+        # Fix CVE: Use subprocess instead of os.system
+        from subprocess import call
+        call(['clear'])
         choice = -1
     return choice
 

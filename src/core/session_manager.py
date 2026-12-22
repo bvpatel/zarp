@@ -1,8 +1,13 @@
 import stream
 import util
+import sys
 from colors import color
 from os import system
 from os import path
+
+# Python 2/3 compatibility
+if sys.version_info[0] >= 3:
+    raw_input = input
 
 #
 # Module provides the front end for interacting with sessions

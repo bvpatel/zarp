@@ -1,6 +1,7 @@
 import os
 import util
 from scanner import Scanner
+from subprocess import call
 
 
 class ap_scan(Scanner):
@@ -34,10 +35,11 @@ class ap_scan(Scanner):
         """
         try:
             util.Msg('Scanning for access points...')
+            # Fix CVE: Use subprocess with explicit arguments instead of os.system
             if self.channel is None:
-                os.system('airodump-ng %s' % adapt)
+                call(['airodump-ng', adapt])
             else:
-                os.system('airodump-ng --channel %s %s' % (self.channel, adapt))
+                call(['airodump-ng', '--channel', str(self.channel), adapt])
         except Exception, j:
             util.Error('Error scanning: %s' % j)
         finally:
