@@ -73,6 +73,7 @@
 
 import csv          # Exporting and importing cracked aps
 import os         # File management
+import sys        # Python version check
 import time       # Measuring attack intervals
 import random     # Generating a random MAC address.
 import errno      # Error numbers
@@ -81,6 +82,19 @@ from sys import argv          # Command-line arguments
 from sys import stdout          # Flushing
 
 from shutil import copy # Copying .cap files
+
+# Python 2/3 compatibility
+if sys.version_info[0] >= 3:
+    raw_input = input
+    import subprocess
+    DN = subprocess.DEVNULL
+    OUTLOG = open(os.devnull, 'w')
+    ERRLOG = open(os.devnull, 'w')
+else:
+    from commands import getoutput
+    DN = open(os.devnull, 'w')
+    OUTLOG = open(os.devnull, 'w')
+    ERRLOG = open(os.devnull, 'w')
 
 # Executing, communicating with, killing processes
 from subprocess import Popen, call, PIPE
@@ -1200,7 +1214,9 @@ def scan(channel=0, iface='', tried_rtl8187_fix=False):
                 if not RUN_CONFIG.WPS_DISABLE:
                     wps_check_targets(targets, RUN_CONFIG.temp + 'wifite-01.cap', verbose=False)
                 
-                os.system('clear')
+                # Fix CVE: Use subprocess instead of os.system
+                from subprocess import call
+                call(['clear'])
                 print GR+'\n [+] '+G+'scanning'+W+' ('+G+iface+W+'), updates at 5 sec intervals, '+G+'CTRL+C'+W+' when ready.\n'
                 print "   NUM ESSID                 %sCH  ENCR  POWER  WPS?  CLIENT" % ('BSSID              ' if RUN_CONFIG.SHOW_MAC_IN_SCAN else '')
                 print '   --- --------------------  %s--  ----  -----  ----  ------' % ('-----------------  ' if RUN_CONFIG.SHOW_MAC_IN_SCAN else '')
@@ -1275,7 +1291,9 @@ def scan(channel=0, iface='', tried_rtl8187_fix=False):
         print ''
         exit_gracefully(1)
 
-    if RUN_CONFIG.VERBOSE_APS: os.system('clear')
+    if RUN_CONFIG.VERBOSE_APS:
+        from subprocess import call
+        call(['clear'])
 
     # Sort by Power
     targets = sorted(targets, key=lambda t: t.power, reverse=True)
@@ -2135,10 +2153,12 @@ def has_handshake_aircrack(target, capfile):
         Returns True if found, False otherwise.
     """
     if not program_exists('aircrack-ng'): return False
-    crack = 'echo "" | aircrack-ng -a 2 -w - -b ' + target.bssid + ' ' + capfile
-    proc_crack = Popen(crack, stdout=PIPE, stderr=DN, shell=True)
+    # Fix CVE: Use list of arguments instead of shell=True to prevent shell injection
+    crack = ['aircrack-ng', '-a', '2', '-w', '-', '-b', target.bssid, capfile]
+    proc_crack = Popen(crack, stdout=PIPE, stderr=DN, stdin=PIPE)
+    proc_crack.communicate(input=b'')
     proc_crack.wait()
-    txt = proc_crack.communicate()[0]
+    txt = proc_crack.stdout.read() if hasattr(proc_crack.stdout, 'read') else ''
     
     return (txt.find('Passphrase not in dictionary') != -1)
 

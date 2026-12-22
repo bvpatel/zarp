@@ -7,6 +7,7 @@ from service import Service
 from time import sleep
 from stubssh import SSHStub, SSHHandler
 from zoption import Zoption
+from subprocess import call
 
 
 class ssh(Service):
@@ -27,7 +28,8 @@ class ssh(Service):
         """ If we weren't given a private key, remove the temp we generated
         """
         if self.config['priv_key'].value == './privkey.key':
-            os.system('rm -f privkey.key')
+            # Fix CVE: Use subprocess instead of os.system
+            call(['rm', '-f', 'privkey.key'])
 
     def initialize_bg(self):
         if self.config['priv_key'].value is not None:

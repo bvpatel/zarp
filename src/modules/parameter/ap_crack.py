@@ -2,6 +2,7 @@ import util
 import os
 from parameter import Parameter
 from zoption import Zoption
+from subprocess import call
 
 
 class ap_crack(Parameter):
@@ -49,7 +50,8 @@ class ap_crack(Parameter):
                 return False
 
         try:
-            os.system(' '.join(cmd))
+            # Fix CVE: Use subprocess with explicit arguments instead of os.system
+            call(cmd)
         except KeyboardInterrupt:
             pass
         except Exception, j:

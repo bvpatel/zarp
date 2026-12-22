@@ -22,13 +22,13 @@ class Database(object):
     def initialize_schema(self):
         """ If this is a new db, build it
         """
-        tmp = insert('create table log(module, time, message)')
+        tmp = insert('create table if not exists log(module, time, message)')
         if not tmp:
             return
 
         # it didnt fail, create default schema
-        insert('create table host (mac UNIQUE, ip, hostname);')
-        insert('create table credentials (username, password, location, '
+        insert('create table if not exists host (mac UNIQUE, ip, hostname);')
+        insert('create table if not exists credentials (username, password, location, '
                'source_idx, time, FOREIGN KEY(source_idx) REFERENCES host(ROWID));')
 
 db = None

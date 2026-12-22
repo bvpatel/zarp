@@ -1,5 +1,6 @@
 import gc
 import re
+import sys
 import config
 from copy import copy
 from colors import color
@@ -7,6 +8,10 @@ from textwrap import dedent
 from util import Msg, Error, debug, check_opts, eval_type
 from collections import OrderedDict, namedtuple
 from src.modules.services.service import Service
+
+# Python 2/3 compatibility
+if sys.version_info[0] >= 3:
+    raw_input = input
 
 """
     Main data bus for interacting with the various modules.  Dumps information,

@@ -2,9 +2,14 @@ from re import compile
 from os import chown
 from pwd import getpwnam
 from inspect import stack
+import sys
 import database
 import util
 import abc
+
+# Python 2/3 compatibility
+if sys.version_info[0] >= 3:
+    raw_input = input
 
 """ Abstract module
 """
